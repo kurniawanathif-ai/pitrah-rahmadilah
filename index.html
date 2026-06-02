@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEURODRONE EVOLUTION - Simulator Neuroevolusi Interaktif</title>
+    <!-- Google Fonts: Rajdhani & Share Tech Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js CDN for evolution trend graph -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="stars-bg"></div>
+    <div class="glow-orb" id="orb-1"></div>
+    <div class="glow-orb" id="orb-2"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i data-lucide="cpu" class="neon-icon"></i>
+                <div class="logo-text">
+                    <h1>NEURODRONE<span>EVOLUTION</span></h1>
+                    <p class="subtitle">AI Autopilot Training via Neural Networks & Genetic Algorithm</p>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat-badge">
+                    <span class="badge-label">GEN</span>
+                    <span class="badge-value text-cyan" id="header-gen">1</span>
+                </div>
+                <div class="stat-badge">
+                    <span class="badge-label">ALIVE</span>
+                    <span class="badge-value text-green" id="header-alive">100/100</span>
+                </div>
+                <div class="stat-badge">
+                    <span class="badge-label">SUCCESS</span>
+                    <span class="badge-value text-magenta" id="header-success">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Layout -->
+        <div class="dashboard-grid">
+
+            <!-- Left Panel: Controls & Parameters -->
+            <aside class="panel left-panel">
+                <div class="panel-header">
+                    <i data-lucide="sliders"></i>
+                    <h2>KONTROL & PARAMETER</h2>
+                </div>
+                <div class="panel-body">
+
+                    <!-- Simulation Controls -->
+                    <div class="control-group">
+                        <h3>Simulasi</h3>
+                        <div class="btn-grid">
+                            <button id="btn-play-pause" class="btn btn-primary">
+                                <i data-lucide="pause" id="play-pause-icon"></i>
+                                <span id="play-pause-text">Pause</span>
+                            </button>
+                            <button id="btn-next-gen" class="btn btn-secondary"
+                                title="Lewati generasi ini dan langsung kembangbiakkan">
+                                <i data-lucide="skip-forward"></i>
+                                <span>Next Gen</span>
+                            </button>
+                            <button id="btn-reset" class="btn btn-danger">
+                                <i data-lucide="rotate-ccw"></i>
+                                <span>Reset All</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Speed Control -->
+                    <div class="control-group">
+                        <div class="label-with-val">
+                            <label for="slider-speed">Kecepatan Simulasi</label>
+                            <span class="val-display text-cyan" id="val-speed">1x</span>
+                        </div>
+                        <div class="speed-buttons">
+                            <button class="btn-speed active" data-speed="1">1x</button>
+                            <button class="btn-speed" data-speed="2">2x</button>
+                            <button class="btn-speed" data-speed="4">4x</button>
+                            <button class="btn-speed" data-speed="8">8x</button>
+                        </div>
+                    </div>
+
+                    <!-- GA Hyperparameters -->
+                    <div class="control-group">
+                        <h3>Algoritma Genetika</h3>
+
+                        <div class="input-item">
+                            <div class="label-with-val">
+                                <label for="slider-pop-size">Ukuran Populasi</label>
+                                <span class="val-display text-cyan" id="val-pop-size">60</span>
+                            </div>
+                            <input type="range" id="slider-pop-size" min="10" max="150" step="5" value="60">
+                        </div>
+
+                        <div class="input-item">
+                            <div class="label-with-val">
+                                <label for="slider-mutation">Tingkat Mutasi</label>
+                                <span class="val-display text-cyan" id="val-mutation">8%</span>
+                            </div>
+                            <input type="range" id="slider-mutation" min="1" max="50" step="1" value="8">
+                        </div>
+
+                        <div class="input-item">
+                            <div class="label-with-val">
+                                <label for="slider-elitism">Elitisme (Drone Terbaik)</label>
+                                <span class="val-display text-cyan" id="val-elitism">5%</span>
+                            </div>
+                            <input type="range" id="slider-elitism" min="0" max="20" step="1" value="5">
+                        </div>
+                    </div>
+
+                    <!-- Editor Tools -->
+                    <div class="control-group">
+                        <h3>Editor Kanvas</h3>
+                        <p class="tool-desc">Gambar dinding/rintangan langsung di kanvas untuk melatih kelincahan drone.
+                        </p>
+                        <div class="tool-grid">
+                            <button class="btn-tool active" id="tool-draw-circle" data-tool="circle">
+                                <i data-lucide="circle"></i>
+                                <span>Rintangan Bulat</span>
+                            </button>
+                            <button class="btn-tool" id="tool-draw-wall" data-tool="wall">
+                                <i data-lucide="activity"></i>
+                                <span>Rintangan Garis</span>
+                            </button>
+                            <button class="btn-tool" id="tool-move-target" data-tool="target">
+                                <i data-lucide="crosshair"></i>
+                                <span>Pindah Target</span>
+                            </button>
+                            <button class="btn-tool btn-danger-outline" id="btn-clear-obstacles">
+                                <i data-lucide="trash-2"></i>
+                                <span>Hapus Semua</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Obstacle Presets -->
+                    <div class="control-group">
+                        <h3>Preset Rintangan</h3>
+                        <div class="preset-buttons">
+                            <button class="btn-preset" data-preset="maze">Labirin Sederhana</button>
+                            <button class="btn-preset" data-preset="zigzag">Gerbang Zig-Zag</button>
+                            <button class="btn-preset" data-preset="ring">Cincin Pemisah</button>
+                            <button class="btn-preset" data-preset="empty">Kosong</button>
+                        </div>
+                    </div>
+
+                </div>
+            </aside>
+
+            <!-- Center Panel: Main Simulation Arena -->
+            <main class="panel center-panel">
+                <div class="panel-header canvas-header">
+                    <div class="header-left">
+                        <i data-lucide="navigation"></i>
+                        <h2>ARENA SIMULASI</h2>
+                    </div>
+                    <div class="header-right text-gray" id="canvas-mode-indicator">
+                        Mode: <span class="text-cyan font-mono">Menggambar Rintangan Bulat</span>
+                    </div>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="sim-canvas" width="800" height="520"></canvas>
+
+                    <!-- Overlay Canvas HUD -->
+                    <div class="canvas-hud">
+                        <div class="hud-item">
+                            <span class="hud-label">SISA WAKTU</span>
+                            <span class="hud-value font-mono text-yellow" id="hud-timer">30.0s</span>
+                        </div>
+                        <div class="hud-item">
+                            <span class="hud-label">TERBAIK (GEN INI)</span>
+                            <span class="hud-value font-mono text-cyan" id="hud-best-fit">0.00</span>
+                        </div>
+                        <div class="hud-item">
+                            <span class="hud-label">KEBERHASILAN</span>
+                            <span class="hud-value font-mono text-green" id="hud-success-rate">0%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="instructions">
+                    <p><i data-lucide="info" class="inline-icon"></i> <strong>Tips:</strong> Klik & seret pada kanvas
+                        untuk menggambar rintangan. Tekan tombol <kbd>Space</kbd> untuk Pause/Play. Klik drone mana saja
+                        untuk mengunci dan memvisualisasikan otaknya.</p>
+                </div>
+            </main>
+
+            <!-- Right Panel: ANN Visualizer & Progress Charts -->
+            <aside class="panel right-panel">
+
+                <!-- ANN Visualizer -->
+                <div class="sub-panel ann-panel">
+                    <div class="panel-header">
+                        <i data-lucide="network"></i>
+                        <h2>DIAGRAM SARAF DRONE (<span id="selected-drone-id">TERBAIK</span>)</h2>
+                    </div>
+                    <div class="panel-body canvas-container-small">
+                        <canvas id="ann-canvas" width="360" height="240"></canvas>
+
+                        <div class="neural-legend">
+                            <span class="legend-item"><span class="legend-dot bg-cyan"></span> Input Jarak &
+                                Target</span>
+                            <span class="legend-item"><span class="legend-dot bg-magenta"></span> Kemudi &
+                                Akselerasi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Graph -->
+                <div class="sub-panel chart-panel">
+                    <div class="panel-header">
+                        <i data-lucide="line-chart"></i>
+                        <h2>TREN EVOLUSI (FITNESS)</h2>
+                    </div>
+                    <div class="panel-body chart-container">
+                        <canvas id="evolution-chart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Simulation Info / Settings -->
+                <div class="sub-panel info-panel">
+                    <div class="panel-header">
+                        <i data-lucide="activity"></i>
+                        <h2>STATISTIK RINCI</h2>
+                    </div>
+                    <div class="panel-body detailed-stats font-mono">
+                        <div class="stat-row">
+                            <span>Rata-rata Fitness (Gen Lalu):</span>
+                            <span class="text-cyan" id="stats-avg-fitness">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Fitness Tertinggi (All-time):</span>
+                            <span class="text-magenta" id="stats-max-fitness">-</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Total Drone Berhasil (All-time):</span>
+                            <span class="text-green" id="stats-total-success">0</span>
+                        </div>
+                        <div class="stat-row">
+                            <span>Suhu Mutasi Aktif:</span>
+                            <span class="text-yellow" id="stats-mutation-temp">8.0%</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </div>
+
+    <!-- Script loading -->
+    <script src="simulator.js"></script>
+</body>
+
+</html>
